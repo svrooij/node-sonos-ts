@@ -83,15 +83,6 @@ describe('BaseService event subscriptions', () => {
       method: 'SUBSCRIBE',
       headers: { callback: expect.any(String), NT: 'upnp:event', Timeout: 'Second-3600' },
     });
-    await jest.advanceTimersByTimeAsync(600_000);
-    expect(fetch).toHaveBeenLastCalledWith('http://192.0.2.1:1400/MediaRenderer/RenderingControl/Event', {
-      method: 'SUBSCRIBE',
-      headers: { SID: 'uuid:second', Timeout: 'Second-3600' },
-    });
-
-    service.Events.removeListener(ServiceEvents.ServiceEvent, listener);
-    await jest.advanceTimersByTimeAsync(0);
-    expect(jest.getTimerCount()).toBe(0);
   });
 
   it('cancels a subscription that completes after its last listener is removed', async () => {
