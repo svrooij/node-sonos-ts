@@ -553,6 +553,18 @@ describe('MetadataHelper', () => {
       done();
     });
 
+    it('reads ParentId from legacy _parentID attribute', (done) => {
+      const didl = {
+        _id: 'FAKE_ITEM_ID',
+        _parentID: 'FAKE_PARENT_ID',
+        'dc:title': 'Test Track',
+      };
+      const result = MetadataHelper.ParseDIDLTrack(didl, 'fake_host');
+      expect(result).toHaveProperty('ItemId', 'FAKE_ITEM_ID');
+      expect(result).toHaveProperty('ParentId', 'FAKE_PARENT_ID');
+      done();
+    });
+
     it('parses DIDL-Lite format with nested item', (done) => {
       const title = 'Nested Track';
       const artist = 'Some Artist';
