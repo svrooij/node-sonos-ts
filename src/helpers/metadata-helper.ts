@@ -28,7 +28,7 @@ export default class MetadataHelper {
       UpnpClass: didlItem['upnp:class'],
       Duration: undefined,
       ItemId: didlItem.id ?? didlItem._id, // the previous xml parser was prefixing all attributes with _
-      ParentId: didlItem.parentID ?? didlItem.parentID,
+      ParentId: didlItem.parentID ?? didlItem._parentID,
       TrackUri: undefined,
       ProtocolInfo: undefined,
       ResMD: XmlHelper.DecodeHtml(didlItem['r:resMD']),
