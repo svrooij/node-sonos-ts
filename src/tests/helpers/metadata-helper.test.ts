@@ -4,7 +4,7 @@ import XmlHelper from '../../helpers/xml-helper';
 const { GenerateMetadata } = require('./legacy-helpers');
 
 const spotifyTrack = 'spotify:track:6sYJuVcEu4gFHmeTLdHzRz';
-const completeTrackUri = 'x-sonos-spotify:spotify:track:6sYJuVcEu4gFHmeTLdHzRz?sid=9&amp;flags=8224&amp;sn=7';
+const completeTrackUri = 'x-sonos-spotify:spotify:track:6sYJuVcEu4gFHmeTLdHzRz?sid=9&flags=8224&sn=7';
 
 describe('MetadataHelper', () => {
   describe('GuessMetaDataAndTrackUri', () => {
@@ -302,9 +302,11 @@ describe('MetadataHelper', () => {
       expect(track).toBeDefined();
     });
 
-    it('Guess metadata for Spotify track', () => {
+    it('escapes Spotify track query parameters exactly once in transport and resource XML', () => {
       const track = MetadataHelper.GuessTrack(spotifyTrack);
-      expect(track).toBeDefined();
+      const encodedUri = 'x-sonos-spotify:spotify%3atrack%3a6sYJuVcEu4gFHmeTLdHzRz?sid=9&amp;flags=8224&amp;sn=7';
+      expect(XmlHelper.EncodeTrackUri(track?.TrackUri ?? '')).toBe(encodedUri);
+      expect(MetadataHelper.TrackToMetaData(track, true)).toContain(`>${encodedUri}</res>`);
     });
 
     it('Guess metadata for Spotify user playlist', () => {

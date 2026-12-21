@@ -407,7 +407,7 @@ export default class MetadataHelper {
         track.ParentId = '10fe2664playlists';
         break;
       case 'track':
-        track.TrackUri = `x-sonos-spotify:${spotifyUri}?sid=9&amp;flags=8224&amp;sn=7`;
+        track.TrackUri = `x-sonos-spotify:${spotifyUri}?sid=9&flags=8224&sn=7`;
         track.ItemId = `00032020${spotifyUri}`;
         track.UpnpClass = 'object.item.audioItem.musicTrack';
         break;
