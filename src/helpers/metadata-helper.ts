@@ -33,6 +33,11 @@ export default class MetadataHelper {
       ProtocolInfo: undefined,
       ResMD: XmlHelper.DecodeHtml(didlItem['r:resMD']),
     };
+    const rawStreamContent = didlItem['r:streamContent'];
+    if (typeof rawStreamContent === 'string' || typeof rawStreamContent === 'number') {
+      // Keep an empty value, so consumers can clear a previous one.
+      track.StreamContent = XmlHelper.DecodeHtml(rawStreamContent) ?? '';
+    }
     if (didlItem['r:streamContent'] && typeof didlItem['r:streamContent'] === 'string' && track.Artist === undefined) {
       const streamContent = didlItem['r:streamContent'].split('-');
       if (streamContent.length === 2) {
