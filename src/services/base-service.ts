@@ -556,10 +556,16 @@ export default abstract class BaseService <TServiceEvent> {
    */
   protected ResolveEventPropertyValue(name: string, originalValue: unknown, type: string): unknown {
     if (typeof originalValue === 'string' && (originalValue.startsWith('&lt;') || originalValue.startsWith('<'))) {
-      if (name.endsWith('MetaData')) {
-        return MetadataHelper.ParseDIDLTrack(XmlHelper.DecodeAndParseXml(originalValue), this.host, this.port);
+      try {
+        if (name.endsWith('MetaData')) {
+          return MetadataHelper.ParseDIDLTrack(XmlHelper.DecodeAndParseXml(originalValue), this.host, this.port);
+        }
+        return XmlHelper.DecodeAndParseXml(originalValue);
+      } catch (e) {
+        // Sonos sometimes sends plain text like '<Cloud queue error>'
+        this.debug('Event property %s is not valid XML, keeping the raw value %o', name, e);
+        return originalValue;
       }
-      return XmlHelper.DecodeAndParseXml(originalValue);
     }
 
     switch (type) {
