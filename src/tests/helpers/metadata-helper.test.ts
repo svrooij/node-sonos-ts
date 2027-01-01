@@ -549,6 +549,16 @@ describe('MetadataHelper', () => {
   });
 
   describe('ParseDIDLTrack', () => {
+    it('exposes the unaltered r:streamContent as StreamContent', () => {
+      const result = MetadataHelper.ParseDIDLTrack({ 'r:streamContent': 'DL1ABC-9 - TG262' }, 'fake_host');
+      expect(result).toHaveProperty('StreamContent', 'DL1ABC-9 - TG262');
+    });
+
+    it('keeps an empty r:streamContent', () => {
+      const result = MetadataHelper.ParseDIDLTrack({ 'r:streamContent': '' }, 'fake_host');
+      expect(result).toHaveProperty('StreamContent', '');
+    });
+
     it('returns undefined for undefined input', () => {
       const result = MetadataHelper.ParseDIDLTrack(undefined, 'fake_host');
       expect(result).toBeUndefined();

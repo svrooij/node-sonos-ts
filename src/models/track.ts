@@ -16,4 +16,9 @@ export interface Track {
    * UpnpClass, which describes the favorite entry itself and isn't valid for playback.
    */
   ResMD?: string;
+  /**
+   * Unaltered `r:streamContent` of a radio stream (the live "now playing" text).
+   * `Artist` and `Title` are derived from it on a best-effort basis and might lose parts.
+   */
+  StreamContent?: string;
 }
