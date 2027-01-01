@@ -1,4 +1,5 @@
 import { EventEmitter } from 'events';
+import { Agent } from 'https';
 import TypedEmitter from 'typed-emitter';
 import fetch from 'node-fetch';
 import SonosDeviceBase from './sonos-device-base';
@@ -23,6 +24,9 @@ import {
   PlayNotificationTwoOptions, PlayTtsTwoOptions,
 } from './models/notificationQueue';
 import SonosDeviceNotifications from './sonos-notification-two';
+
+// Sonos speakers use a self-signed certificate on port 1443.
+const sonosLocalApiAgent = new Agent({ rejectUnauthorized: false });
 import XmlHelper from './helpers/xml-helper';
 
 /**
@@ -657,8 +661,6 @@ export default class SonosDevice extends SonosDeviceBase {
     if (options.volume !== undefined && (options.volume < 1 || options.volume > 100)) {
       throw new Error('Volume needs to be between 1 and 100');
     }
-    const previousValue = process.env.NODE_TLS_REJECT_UNAUTHORIZED;
-    process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
     // Have no idea if this should be public
     // https://github.com/bencevans/node-sonos/issues/530#issuecomment-1430039043
     const apiKey = '123e4567-e89b-12d3-a456-426655440000';
@@ -672,6 +674,7 @@ export default class SonosDevice extends SonosDeviceBase {
     return fetch(`https://${this.host}:1443/api/v1/players/local/audioClip`,
       {
         method: 'POST',
+        agent: sonosLocalApiAgent,
         headers: {
           'Content-Type': 'application/json',
           'X-Sonos-Api-Key': apiKey,
@@ -682,8 +685,6 @@ export default class SonosDevice extends SonosDeviceBase {
         return true;
       }
       throw new Error(`Playing AudioClip failed ${response.status} ${response.statusText}`);
-    }).finally(() => {
-      process.env.NODE_TLS_REJECT_UNAUTHORIZED = previousValue;
     });
   }
 
