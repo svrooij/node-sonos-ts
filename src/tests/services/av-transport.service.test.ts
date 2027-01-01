@@ -1,6 +1,6 @@
 
 import { TestHelpers } from '../test-helpers';
-import { PlayMode } from '../../models';
+import { PlayMode, ServiceEvents } from '../../models';
 import { AVTransportService } from '../../services/av-transport.service';
 
 describe('AVTransportService', () => {
@@ -385,5 +385,25 @@ describe('AVTransportService', () => {
       service.ParseEvent('<e:propertyset xmlns:e="urn:schemas-upnp-org:event-1-0"><e:property><LastChange>&lt;Event xmlns=&quot;urn:schemas-upnp-org:metadata-1-0/AVT/&quot; xmlns:r=&quot;urn:schemas-rinconnetworks-com:metadata-1-0/&quot;&gt;&lt;InstanceID val=&quot;0&quot;&gt;&lt;TransportState val=&quot;PLAYING&quot;/&gt;&lt;CurrentPlayMode val=&quot;SHUFFLE&quot;/&gt;&lt;CurrentCrossfadeMode val=&quot;0&quot;/&gt;&lt;NumberOfTracks val=&quot;300&quot;/&gt;&lt;CurrentTrack val=&quot;36&quot;/&gt;&lt;CurrentSection val=&quot;NOT_IMPLEMENTED&quot;/&gt;&lt;RecordStorageMedium val=&quot;NOT_IMPLEMENTED&quot;/&gt;&lt;PossiblePlaybackStorageMedia val=&quot;NONE, NETWORK&quot;/&gt;&lt;PossibleRecordStorageMedia val=&quot;NOT_IMPLEMENTED&quot;/&gt;&lt;RecordMediumWriteStatus val=&quot;NOT_IMPLEMENTED&quot;/&gt;&lt;CurrentRecordQualityMode val=&quot;NOT_IMPLEMENTED&quot;/&gt;&lt;PossibleRecordQualityModes val=&quot;NOT_IMPLEMENTED&quot;/&gt;&lt;/InstanceID&gt;&lt;/Event&gt;</LastChange></e:property></e:propertyset>');
       delete process.env.SONOS_DISABLE_EVENTS
     }, 1)
+
+    it('keeps the raw values of properties that are not valid XML', () => {
+      process.env.SONOS_DISABLE_EVENTS = 'true';
+      try {
+        const service = new AVTransportService(TestHelpers.testHost, 1400);
+        const listener = jest.fn();
+        service.Events.on(ServiceEvents.ServiceEvent, listener);
+
+        service.ParseEvent('<e:propertyset xmlns:e="urn:schemas-upnp-org:event-1-0"><e:property><LastChange>&lt;Event xmlns=&quot;urn:schemas-upnp-org:metadata-1-0/AVT/&quot;&gt;&lt;InstanceID val=&quot;0&quot;&gt;&lt;TransportState val=&quot;STOPPED&quot;/&gt;&lt;CurrentTrackURI val=&quot;&amp;lt;Cloud queue error&amp;gt;&quot;/&gt;&lt;EnqueuedTransportURIMetaData val=&quot;&amp;lt;Cloud queue error&amp;gt;&quot;/&gt;&lt;/InstanceID&gt;&lt;/Event&gt;</LastChange></e:property></e:propertyset>');
+
+        expect(listener).toHaveBeenCalledTimes(1);
+        expect(listener).toHaveBeenCalledWith({
+          TransportState: 'STOPPED',
+          CurrentTrackURI: '<Cloud queue error>',
+          EnqueuedTransportURIMetaData: '<Cloud queue error>',
+        });
+      } finally {
+        delete process.env.SONOS_DISABLE_EVENTS;
+      }
+    });
   })
 });
